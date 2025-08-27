@@ -37,6 +37,9 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.InterfaceAddress;
@@ -45,6 +48,7 @@ import java.net.SocketException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -77,6 +81,7 @@ public class MainActivity extends AppCompatActivity {
     static final String PREF_VNC= "vnc";
     static final String PREF_LOCK_NET = "lockNet";
     static final String PREF_INTERNAL="internalBrowser";
+    static final String PREF_CUSTOM_SERVICES ="customServices";
     private ListView list;
     private ProgressBar spinner;
     private TargetAdapter adapter;
@@ -379,6 +384,21 @@ public class MainActivity extends AppCompatActivity {
                 PreferenceManager.getDefaultSharedPreferences(this);
         useAndroidQuery=!sharedPref.getBoolean(PREF_INTERNAL_RESOLVER,true);
         showOwnServices=sharedPref.getBoolean(PREF_SHOW_OWN,true);
+        boolean parseSsh=sharedPref.getBoolean(PREF_SSH,true);
+        boolean parseVnc=sharedPref.getBoolean(PREF_VNC,true);
+        ArrayList<ServiceDescription> serviceList=new ArrayList<ServiceDescription>(Arrays.asList(services));
+        String customServicesJson=sharedPref.getString(PREF_CUSTOM_SERVICES,"");
+        if (customServicesJson != null && ! customServicesJson.isEmpty()){
+            try {
+                JSONArray jsonArray=new JSONArray(customServicesJson);
+                for (int i=0;i<jsonArray.length();i++){
+                    CustomServiceDescription csd=new CustomServiceDescription(jsonArray.getJSONObject(i));
+                    if (csd.enabled) serviceList.add(csd);
+                }
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }
         if (!useAndroidQuery){
             for (Resolver r : internalResolvers) {
                 try {
@@ -391,20 +411,18 @@ public class MainActivity extends AppCompatActivity {
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N){
                     for (NetworkInterface intf:interfaces){
-                        internalResolvers.add(Resolver.createResolver(this,intf));
+                        internalResolvers.add(Resolver.createResolver(this,intf, serviceList));
                     }
                 }
                 else {
-                    internalResolvers.add(Resolver.createResolver(this,null));
+                    internalResolvers.add(Resolver.createResolver(this,null, serviceList));
                 }
             } catch (Exception e) {
                 Log.e(PRFX,"unable to create resolver");
                 Toast.makeText(this,"unable to create resolver: "+e.getMessage(),Toast.LENGTH_LONG).show();
             }
         }
-        boolean parseSsh=sharedPref.getBoolean(PREF_SSH,true);
-        boolean parseVnc=sharedPref.getBoolean(PREF_VNC,true);
-        initializeDiscoveryListener(parseSsh,parseVnc);
+        initializeDiscoveryListener(parseSsh,parseVnc,serviceList);
         ArrayList<Target> items=new ArrayList<>();
         adapter.setItems(items);
         Log.i(PRFX,"start discovery");
@@ -547,11 +565,11 @@ public class MainActivity extends AppCompatActivity {
 
     }
 
-    public void initializeDiscoveryListener(boolean parseSsh, boolean parseVnc) {
+    public void initializeDiscoveryListener(boolean parseSsh, boolean parseVnc, List<ServiceDescription> serviceList) {
 
         // Instantiate a new DiscoveryListener
         discoveryListeners.clear();
-        for (ServiceDescription d : services) {
+        for (ServiceDescription d : serviceList) {
             if (d.protocol.equals("ssh") && ! parseSsh){
                 continue;
             }

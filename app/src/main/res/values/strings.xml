@@ -26,4 +26,15 @@
     <string name="download_error">"download error: "</string>
     <string name="download_interrupted">download interrupted</string>
     <string name="showOwn">Show own services</string>
+    <string name="customServices">Custom Services</string>
+    <string name="prefCustomServices">Define custom services to be discovered</string>
+    <string name="title_activity_custom_services">Edit Custom Services</string>
+    <string name="add_new_service">Add New Service</string>
+    <string name="delete">Delete</string>
+    <string name="edit">Edit</string>
+    <string name="ok">Ok</string>
+    <string name="cancel">Cancel</string>
+    <string name="service_name">Display Name</string>
+    <string name="service_type">DNS-SD Service Type (e.g. _http._tcp)</string>
+    <string name="service_scheme">URL Scheme (e.g. http)</string>
 </resources>
