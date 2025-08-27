@@ -4,6 +4,7 @@ package de.wellenvogel.bonjourbrowser;
 import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Bundle;
+import android.content.Intent;
 import android.support.v4.app.Fragment;
 import android.support.v7.preference.Preference;
 import android.support.v7.preference.PreferenceFragmentCompat;
@@ -43,6 +44,15 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
                     deleteFile(new File(base,ddir));
                 }
                 System.exit(0);
+                return true;
+            }
+        });
+        Preference custom=findPreference("customServices");
+        custom.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+            @Override
+            public boolean onPreferenceClick(Preference preference) {
+                Intent intent = new Intent(getActivity(), CustomServicesActivity.class);
+                startActivity(intent);
                 return true;
             }
         });

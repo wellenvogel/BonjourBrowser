@@ -26,6 +26,7 @@ import java.nio.channels.DatagramChannel;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 
 import static net.straylightlabs.hola.sd.Query.MDNS_IP4_ADDRESS;
 import static net.straylightlabs.hola.sd.Query.MDNS_PORT;
@@ -52,6 +53,7 @@ public class Resolver implements Runnable{
     MainActivity activity;
     private SocketAddress mdnsGroupIPv4;
     private NetworkInterface intf;
+    private List<ServiceDescription> services;
     DatagramChannel channel;
     HashMap<String,Host> hostAddresses=new HashMap<>();
     HashSet<SrvRecord> waitingServices=new HashSet<>();
@@ -72,8 +74,9 @@ public class Resolver implements Runnable{
     }
     final HashSet<ServiceRequest> openRequests=new HashSet<>();
 
-    public Resolver(MainActivity activity,NetworkInterface intf) throws IOException {
+    public Resolver(MainActivity activity,NetworkInterface intf, List<ServiceDescription> services) throws IOException {
         this.intf=intf;
+        this.services = services;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && intf != null) {
             channel =DatagramChannel.open(StandardProtocolFamily.INET);
             channel.setOption(StandardSocketOptions.IP_MULTICAST_IF,intf);
@@ -104,8 +107,8 @@ public class Resolver implements Runnable{
         }
     }
 
-    public static Resolver createResolver(MainActivity activity,NetworkInterface intf) throws IOException {
-        Resolver r=new Resolver(activity,intf);
+    public static Resolver createResolver(MainActivity activity,NetworkInterface intf, List<ServiceDescription> services) throws IOException {
+        Resolver r=new Resolver(activity,intf, services);
         Thread thr=new Thread(r);
         thr.setDaemon(true);
         thr.start();
@@ -113,7 +116,7 @@ public class Resolver implements Runnable{
     }
     private void sendResolved(SrvRecord srv, Host host){
         ServiceDescription description=null;
-        for (ServiceDescription d:MainActivity.services){
+        for (ServiceDescription d:services){
             if (srv.getName().contains(d.service)){
                 description=d;
                 break;

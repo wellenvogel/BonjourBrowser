@@ -64,4 +64,9 @@
         android:key="reset"
         android:title="@string/prefReset"
         />
+    <android.support.v7.preference.Preference
+        android:key="customServices"
+        android:title="@string/customServices"
+        android:summary="@string/prefCustomServices"
+        />
 </android.support.v7.preference.PreferenceScreen>
