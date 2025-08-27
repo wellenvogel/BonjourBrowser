@@ -26,4 +26,5 @@
     <string name="download_error">"download error: "</string>
     <string name="download_interrupted">download interrupted</string>
     <string name="showOwn">Show own services</string>
+    <string name="copied_to_clipboard">Copied to clipboard</string>
 </resources>

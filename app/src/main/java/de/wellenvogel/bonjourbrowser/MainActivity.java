@@ -2,6 +2,8 @@ package de.wellenvogel.bonjourbrowser;
 
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -186,6 +188,18 @@ public class MainActivity extends AppCompatActivity {
             public void onItemClick(AdapterView<?> adapterView, View view, int i, long l) {
                 Log.i(PRFX,"Clicked: "+Integer.toString(i));
                 handleItemClick(i);
+            }
+        });
+        list.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
+            @Override
+            public boolean onItemLongClick(AdapterView<?> parent, View view, int position, long id) {
+                Target target=adapter.getItem(position);
+                if (target == null) return false;
+                ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                ClipData clip = ClipData.newPlainText("Bonjour URI", target.uri.toString());
+                clipboard.setPrimaryClip(clip);
+                Toast.makeText(MainActivity.this,R.string.copied_to_clipboard,Toast.LENGTH_SHORT).show();
+                return true;
             }
         });
         checkNetworkChanged();
